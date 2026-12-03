@@ -11,6 +11,8 @@ It combines a React development interface, a Node.js and Express backend, MongoD
 - File staging and unstaging
 - Commit creation and history
 - Branch creation, listing, and switching
+- Pull requests with branch comparison, reviewers, and review states
+- Pull request merge with conflict detection and review blocking
 - File differences between commits
 - Fast-forward and merge operations
 - Merge conflict detection and resolution
@@ -165,6 +167,7 @@ Ensure Python is available using the configured `PYTHON_EXECUTABLE` command. The
 | `/api/repositories` | Repository management |
 | `/api/repository-files` | File and folder operations |
 | `/api/version-control` | Staging, commits, branches, diffs, merges, history, tags, and releases |
+| `/api/pull-requests` | Pull request creation, comparison, reviewers, reviews, merge, and close |
 | `/api/health` | Health endpoint |
 
 Protected routes require authentication.
@@ -208,11 +211,21 @@ npm run build
 - Path validation and process execution limits
 - JSON communication between Node.js and Python
 
+## Pull Request Workflow
+
+1. Create a pull request from a source branch into a target branch.
+2. Review the generated branch comparison and per-file diffs.
+3. Assign reviewers by username; they approve, comment, or request changes.
+4. Merge from the pull request. ForgeX switches to the target branch, runs the
+   merge engine, mirrors the merged snapshot into the working tree, and records
+   the merge commit, merge author, and merge time on the pull request.
+5. A `changes_requested` review blocks the merge until the reviewer re-reviews
+   or the owner explicitly confirms a force merge. Conflicting merges are
+   reported without touching the target branch.
+
 ## Future Improvements
 
 - Remote repository synchronization
-- Collaborative development
-- Pull-request-style workflows
 - Real-time collaboration
 - Cloud deployment
 - CI/CD integration
