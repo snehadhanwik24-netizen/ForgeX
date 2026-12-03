@@ -2,7 +2,9 @@
 import Repositories from "./Repositories";
 import Commits from "./Commits";
 import Branches from "./Branches";
+import PullRequests from "./PullRequests";
 import { fetchDashboardRepositories, fetchDashboardStats } from "../services/dashboardApi";
+import { fetchAllPullRequests } from "../services/pullRequestApi";
 import "../Dashboard.css";
 
 function Dashboard() {
@@ -11,6 +13,8 @@ function Dashboard() {
     const [repositoryLoading, setRepositoryLoading] = useState(true);
     const [totalCommits, setTotalCommits] = useState(0);
     const [statsLoading, setStatsLoading] = useState(true);
+    const [openPullRequests, setOpenPullRequests] = useState(0);
+    const [pullRequestsLoading, setPullRequestsLoading] = useState(true);
 
     useEffect(() => {
         const loadDashboardRepositories = async () => {
@@ -36,6 +40,19 @@ function Dashboard() {
             }
         };
         loadDashboardStats();
+
+        const loadOpenPullRequests = async () => {
+            try {
+                const data = await fetchAllPullRequests("open");
+                setOpenPullRequests(data.count ?? 0);
+            } catch (error) {
+                console.error("Dashboard pull request loading failed:", error);
+            } finally {
+                setPullRequestsLoading(false);
+            }
+        };
+
+        loadOpenPullRequests();
     }, []);
     const user = JSON.parse(
         localStorage.getItem("forgex_user") || "{}"
@@ -127,6 +144,9 @@ function Dashboard() {
                         <Commits />
                     ) : activePage === "Branches" ? (
                         <Branches />
+                    ) : activePage === "Pull Requests" ||
+                      activePage === "Code Review" ? (
+                        <PullRequests />
                     ) : activePage === "Overview" ? (
                         <>
                             <div className="welcome-section">
@@ -179,8 +199,12 @@ function Dashboard() {
                                         <span>Pull Requests</span>
                                         <div className="stat-icon pull-icon">{"\u{1F500}"}</div>
                                     </div>
-                                    <h2>0</h2>
-                                    <small>Collaboration activity</small>
+                                    <h2>
+                                        {pullRequestsLoading
+                                            ? "..."
+                                            : openPullRequests}
+                                    </h2>
+                                    <small>Open pull requests</small>
                                 </div>
                             </div>
 
@@ -228,11 +252,11 @@ function Dashboard() {
 
                                     <button
                                         className="quick-action"
-                                        onClick={() => setActivePage("Code Review")}
+                                        onClick={() => setActivePage("Pull Requests")}
                                     ><span>{"\u{1F916}"}</span>
                                         <div>
                                             <strong>Review Code</strong>
-                                            <small>Explore AI-powered reviews</small>
+                                            <small>Review and merge pull requests</small>
                                         </div>
                                     </button>
                                 </section>
@@ -255,14 +279,3 @@ function Dashboard() {
 }
 
 export default Dashboard;
-
-
-
-
-
-
-
-
-
-
-
